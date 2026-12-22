@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - TorrFind</title>
+    <meta name="description" content="Privacy Policy for TorrFind Discord Bot">
+    <meta name="theme-color" content="#5DADE2">
+    <link rel="icon" href="./logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #5DADE2;
+            --primary-dark: #3498db;
+            --bg: #0a0a0f;
+            --bg-card: #12121a;
+            --text: #ffffff;
+            --text-muted: #8892a0;
+            --border: #1e1e2e;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse at top, rgba(93, 173, 226, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(93, 173, 226, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .logo span {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .last-updated {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 32px;
+            margin-bottom: 16px;
+        }
+
+        h2:first-child {
+            margin-top: 0;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        ul {
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .highlight {
+            background: rgba(93, 173, 226, 0.1);
+            border: 1px solid rgba(93, 173, 226, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+
+        .highlight p {
+            margin-bottom: 0;
+            color: var(--text);
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .content {
+                padding: 24px;
+            }
+
+            h2 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+
+    <div class="container">
+        <a href="/" class="logo">
+            <img src="./logo.png" alt="TorrFind">
+            <span>TorrFind</span>
+        </a>
+
+        <h1>Privacy Policy</h1>
+        <p class="last-updated">Last updated: April 2026</p>
+
+        <div class="content">
+            <h2>1. Overview</h2>
+            <p>TorrFind ("the Bot") is committed to protecting your privacy. This Privacy Policy explains what
+                information we collect, how we use it, and your rights regarding your data.</p>
+
+            <div class="highlight">
+                <p><strong>TL;DR:</strong> We collect minimal data, don't store personal information permanently, and
+                    never sell your data to anyone.</p>
+            </div>
+
+            <h2>2. Information We Collect</h2>
+            <p>When you use TorrFind, we may temporarily process the following information:</p>
+            <ul>
+                <li><strong>Discord User ID:</strong> Used to manage your active search session</li>
+                <li><strong>Search Queries:</strong> The movie/TV show names you search for</li>
+                <li><strong>Command Usage:</strong> Which commands you interact with</li>
+            </ul>
+
+            <h2>3. Information We Do NOT Collect</h2>
+            <p>We do not collect or store:</p>
+            <ul>
+                <li>Your Discord username, email, or personal details</li>
+                <li>Your IP address</li>
+                <li>Message content outside of bot commands</li>
+                <li>Which magnet links you click or download</li>
+                <li>Any information from your Discord server</li>
+            </ul>
+
+            <h2>4. How We Use Information</h2>
+            <p>The limited information we process is used solely for:</p>
+            <ul>
+                <li>Providing search results and torrent information</li>
+                <li>Managing your active search session (temporary, in-memory only)</li>
+                <li>Caching API responses to improve performance (Redis cache)</li>
+            </ul>
+
+            <h2>5. Data Storage & Retention</h2>
+            <p><strong>Session Data:</strong> Your search session is stored temporarily in memory and is automatically
+                deleted when:</p>
+            <ul>
+                <li>You complete your search</li>
+                <li>The session expires (typically within 15-30 minutes)</li>
+                <li>The bot restarts</li>
+            </ul>
+            <p><strong>Cache Data:</strong> API responses are cached temporarily in Redis to improve performance:</p>
+            <ul>
+                <li>TMDB metadata: Up to 1 hour</li>
+                <li>Torrent results: Up to 2 hours</li>
+            </ul>
+            <p>No personal data is included in cached information.</p>
+
+            <h2>6. Third-Party Services</h2>
+            <p>TorrFind interacts with third-party services that have their own privacy policies:</p>
+            <ul>
+                <li><strong>Discord:</strong> <a href="https://discord.com/privacy" target="_blank">Privacy Policy</a>
+                </li>
+                <li><strong>TMDB:</strong> <a href="https://www.themoviedb.org/privacy-policy" target="_blank">Privacy
+                        Policy</a></li>
+                <li><strong>Torrent Indexers:</strong> Various third-party services (Torrentio, Comet, etc.)</li>
+            </ul>
+            <p>We are not responsible for the privacy practices of these third-party services.</p>
+
+            <h2>7. Data Security</h2>
+            <p>We implement reasonable security measures to protect processed data:</p>
+            <ul>
+                <li>No persistent storage of personal information</li>
+                <li>Secure connections to third-party APIs</li>
+                <li>Regular security updates</li>
+            </ul>
+
+            <h2>8. Children's Privacy</h2>
+            <p>TorrFind is not intended for users under 13 years of age. We do not knowingly collect information from
+                children under 13. If you believe a child has used our Bot, please contact us.</p>
+
+            <h2>9. Your Rights</h2>
+            <p>Since we don't store personal data permanently, there is no data to request, modify, or delete. Your
+                session data is automatically removed as described above.</p>
+
+            <h2>10. Changes to This Policy</h2>
+            <p>We may update this Privacy Policy from time to time. Changes will be reflected with a new "Last updated"
+                date. Continued use of the Bot after changes constitutes acceptance of the updated policy.</p>
+
+            <h2>11. Open Source</h2>
+            <p>TorrFind is open-source software. You can review exactly what data the Bot processes by examining our <a
+                    href="https://github.com/rathod-ramraj/TorrFind" target="_blank">source code on GitHub</a>.</p>
+
+            <h2>12. Contact</h2>
+            <p>For privacy-related questions or concerns, please reach out through our mail <a
+                    href="mailto:contact@rishab.cv" target="_blank">contact@rishab.cv</a></p>
+        </div>
+
+        <div class="footer">
+            <p><a href="/">Home</a> · <a href="/terms-of-service.html">Terms of Service</a> · <a
+                    href="https://github.com/rathod-ramraj/TorrFind" target="_blank">GitHub</a></p>
+        </div>
+    </div>
+</body>
+
+</html>

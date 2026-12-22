@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TorrFind — Movie &amp; TV Torrent Search for Discord</title>
+    <meta name="description" content="Search movies and TV shows from Discord, compare quality and seeders, and open magnet links in your preferred app.">
+    <meta name="theme-color" content="#080b12">
+    <link rel="icon" href="./logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #080b12;
+            --bg-elevated: #0e1420;
+            --bg-card: rgba(16, 22, 34, 0.72);
+            --bg-card-hover: rgba(22, 31, 48, 0.9);
+            --primary: #5DADE2;
+            --primary-bright: #7CC4F2;
+            --primary-dim: rgba(93, 173, 226, 0.14);
+            --text: #F2F5FA;
+            --text-secondary: #A4B0C2;
+            --text-muted: #6C788B;
+            --border: rgba(189, 214, 239, 0.1);
+            --border-strong: rgba(189, 214, 239, 0.2);
+            --success: #2ECC71;
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-ambient {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(60rem 36rem at 12% 8%, rgba(93, 173, 226, 0.11), transparent 65%),
+                radial-gradient(48rem 32rem at 88% 72%, rgba(42, 108, 168, 0.1), transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 11, 18, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            height: 68px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand img {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 150ms var(--ease-out);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #061019;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .btn-lg {
+            padding: 12px 22px;
+            font-size: 0.95rem;
+            border-radius: 12px;
+        }
+
+        /* Split Hero */
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+            align-items: center;
+            gap: 56px;
+            padding: 56px 0 84px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--primary-dim);
+            border: 1px solid rgba(93, 173, 226, 0.28);
+            color: var(--primary-bright);
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            margin-bottom: 20px;
+        }
+
+        .hero-eyebrow .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+            font-weight: 700;
+            line-height: 1.08;
+            letter-spacing: -0.035em;
+            text-wrap: balance;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero-lead {
+            font-size: 1.06rem;
+            color: var(--text-secondary);
+            max-width: 50ch;
+            text-wrap: pretty;
+            margin-bottom: 28px;
+        }
+
+        .hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        /* Quick Command Pill */
+        .cmd-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 10px 8px 14px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            max-width: 100%;
+        }
+
+        .cmd-pill code {
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .cmd-pill code strong {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.96);
+        }
+
+        .copy-btn[data-copied="true"] {
+            color: var(--success);
+            border-color: rgba(46, 204, 113, 0.35);
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+            max-width: 460px;
+        }
+
+        .metric-val {
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+        }
+
+        .metric-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Device / Discord Preview Frame */
+        .preview-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
+        .discord-frame {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-strong);
+            background: linear-gradient(155deg, rgba(24, 34, 52, 0.92), rgba(10, 14, 22, 0.96));
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.55),
+                0 0 60px rgba(93, 173, 226, 0.1);
+        }
+
+        .frame-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 6px 10px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .frame-dots {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .frame-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .preview-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #11151d;
+        }
+
+        /* Live Web Search */
+        .search-shell {
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+        }
+
+        .search-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .type-tabs {
+            display: inline-flex;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            gap: 4px;
+        }
+
+        .type-tab {
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+        }
+
+        .type-tab[aria-pressed="true"] {
+            background: var(--primary);
+            color: #061019;
+            font-weight: 600;
+        }
+
+        .search-form {
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 150ms var(--ease-out);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-status {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            min-height: 22px;
+        }
+
+        .title-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .title-card {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+        }
+
+        .title-card:active {
+            transform: scale(0.98);
+        }
+
+        .title-card[aria-selected="true"] {
+            border-color: var(--primary);
+            background: var(--bg-card-hover);
+        }
+
+        .title-poster {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #11151d;
+            margin-bottom: 10px;
+        }
+
+        .title-name {
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .title-meta {
+            margin-top: 4px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .episode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .select-control {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        .torrents-wrap {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .torrents-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .chip-btn[aria-pressed="true"] {
+            background: var(--primary-dim);
+            border-color: rgba(93, 173, 226, 0.45);
+            color: var(--primary-bright);
+        }
+
+        .torrents-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .torrent-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .torrent-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .torrent-title {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text);
+            word-break: break-word;
+            margin-bottom: 6px;
+        }
+
+        .torrent-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-secondary);
+        }
+
+        .t-badge {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .t-badge.q {
+            color: var(--primary-bright);
+            border-color: rgba(93, 173, 226, 0.3);
+            background: var(--primary-dim);
+            font-weight: 600;
+        }
+
+        .torrent-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        .load-more-wrap {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 680px) {
+            .torrent-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .torrent-actions {
+                width: 100%;
+            }
+            .torrent-actions .btn-sm {
+                flex: 1;
+            }
+        }
+
+        /* Sections */
+        .section {
+            padding: 76px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-head {
+            max-width: 580px;
+            margin-bottom: 36px;
+        }
+
+        .section-kicker {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(1.65rem, 3vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: -0.028em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .section-head p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+        }
+
+        /* Interactive Workflow Tabs */
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .step-btn {
+            width: 100%;
+            text-align: left;
+            padding: 16px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+        }
+
+        .step-btn:active {
+            transform: scale(0.99);
+        }
+
+        .step-btn[aria-selected="true"] {
+            background: var(--bg-card-hover);
+            border-color: rgba(93, 173, 226, 0.45);
+        }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: grid;
+            place-items: center;
+        }
+
+        .step-btn[aria-selected="true"] .step-num {
+            background: var(--primary);
+            color: #061019;
+        }
+
+        .step-btn h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .step-btn p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .step-panel {
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .panel-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin: 6px 0 8px;
+        }
+
+        .panel-desc {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+        }
+
+        .panel-mock {
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #080b12;
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .panel-mock strong {
+            color: var(--primary-bright);
+            font-weight: 500;
+        }
+
+        /* Bento Features */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .bento-card {
+            padding: 24px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+        }
+
+        .bento-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary-dim);
+            border: 1px solid rgba(93, 173, 226, 0.25);
+            display: grid;
+            place-items: center;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+
+        .bento-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            margin-bottom: 8px;
+        }
+
+        .bento-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* Commands */
+        .commands-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .command-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .command-main {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .command-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary-bright);
+            min-width: 96px;
+        }
+
+        .command-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Sources + Bottom CTA */
+        .sources-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .source-chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .cta-banner {
+            margin-top: 24px;
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-strong);
+            background: linear-gradient(135deg, rgba(93, 173, 226, 0.12), rgba(14, 20, 32, 0.9));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cta-banner h2 {
+            font-size: 1.45rem;
+            letter-spacing: -0.025em;
+            margin-bottom: 4px;
+        }
+
+        .cta-banner p {
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 36px 0 48px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .footer-disclaimer {
+            width: 100%;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        /* Hover gating for pointer devices only */
+        @media (hover: hover) and (pointer: fine) {
+            .nav-links a:hover,
+            footer a:hover {
+                color: var(--text);
+            }
+            .btn-primary:hover {
+                background: var(--primary-bright);
+            }
+            .btn-secondary:hover {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: rgba(189, 214, 239, 0.35);
+            }
+            .copy-btn:hover {
+                color: var(--text);
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .step-btn:hover {
+                border-color: var(--border-strong);
+            }
+            .bento-card:hover {
+                border-color: var(--border-strong);
+                background: var(--bg-card-hover);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 40px 0 64px;
+            }
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .nav-links {
+                display: none;
+            }
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-metrics {
+                gap: 12px;
+            }
+            .cta-banner {
+                padding: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-ambient" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="/" class="brand">
+                <img src="./logo.png" alt="TorrFind" width="28" height="28">
+                <span>TorrFind</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="#search">Search</a>
+                <a href="#workflow">How it works</a>
+                <a href="#features">Features</a>
+                <a href="#commands">Commands</a>
+                <a href="https://github.com/rathod-ramraj/TorrFind" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="https://discord.com/oauth2/authorize?client_id=1584907864923971681&amp;permissions=4503876652886080&amp;integration_type=0&amp;scope=bot+applications.commands" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Add to Discord</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div>
+                <div class="hero-eyebrow"><span class="dot"></span> Open-source Discord Bot</div>
+                <h1>Find any torrent.<br><span>Stay in Discord.</span></h1>
+                <p class="hero-lead">Search movies and TV series via TMDB, compare 4K/1080p releases, seeders, and file sizes across multiple indexers, and open magnet links in one click.</p>
+
+                <div class="cmd-pill">
+                    <code><strong>/search</strong> query: Ramayana</code>
+                    <button type="button" class="copy-btn" data-copy="/search query: Ramayana" aria-label="Copy example command">Copy</button>
+                </div>
+
+                <div class="hero-cta">
+                    <a href="https://discord.com/oauth2/authorize?client_id=1584907864923971681&amp;permissions=4503876652886080&amp;integration_type=0&amp;scope=bot+applications.commands" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 -28.5 256 256" fill="currentColor" aria-hidden="true"><path d="M216.856 16.597A208.502 208.502 0 0 0 164.042 0c-2.275 4.113-4.933 9.645-6.766 14.046-19.692-2.961-39.203-2.961-58.533 0-1.832-4.4-4.55-9.933-6.846-14.046a207.809 207.809 0 0 0-52.855 16.638C5.618 67.147-3.443 116.4 1.087 164.956c22.169 16.555 43.653 26.612 64.775 33.193a161.094 161.094 0 0 0 13.873-22.85c-7.631-2.899-14.94-6.478-21.846-10.632 1.832-1.357 3.624-2.777 5.355-4.237 42.123 19.702 87.891 19.702 129.51 0 1.752 1.46 3.544 2.88 5.356 4.237-6.926 4.175-14.256 7.753-21.887 10.653a160.27 160.27 0 0 0 13.873 22.848c21.142-6.581 42.646-16.637 64.815-33.213 5.316-56.288-9.08-105.09-38.055-148.36ZM85.474 135.095c-12.645 0-23.015-11.805-23.015-26.18s10.149-26.2 23.015-26.2c12.867 0 23.236 11.804 23.015 26.2.02 14.375-10.148 26.18-23.015 26.18Zm85.051 0c-12.645 0-23.014-11.805-23.014-26.18s10.148-26.2 23.014-26.2c12.867 0 23.236 11.804 23.015 26.2 0 14.375-10.148 26.18-23.015 26.18Z"/></svg>
+                        Add to Discord
+                    </a>
+                    <a href="https://github.com/rathod-ramraj/TorrFind" class="btn btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                        View Source
+                    </a>
+                </div>
+
+                <div class="hero-metrics">
+                    <div>
+                        <div class="metric-val">3+</div>
+                        <div class="metric-label">Live indexers</div>
+                    </div>
+                    <div>
+                        <div class="metric-val">240+</div>
+                        <div class="metric-label">Results paged</div>
+                    </div>
+                    <div>
+                        <div class="metric-val">1-Click</div>
+                        <div class="metric-label">Magnet launch</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-wrap">
+                <div class="discord-frame">
+                    <div class="frame-bar">
+                        <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <span>Discord · TorrFind /search</span>
+                    </div>
+                    <img src="./demo.jpg" alt="TorrFind Discord bot showing 240 search results with quality, seeders, file size, and source" class="preview-image" width="918" height="1550" loading="eager" decoding="async" fetchpriority="high">
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="search">
+            <div class="section-head">
+                <span class="section-kicker">Try it now</span>
+                <h2>Search movies &amp; TV shows right here.</h2>
+                <p>Look up any title or IMDb ID (e.g. <code>tt27988879</code>) to fetch live magnet links from Torrentio, Comet, and StremThru Torz.</p>
+            </div>
+
+            <div class="search-shell">
+                <div class="search-controls">
+                    <div class="type-tabs" role="group" aria-label="Content type">
+                        <button type="button" class="type-tab" data-type="movie" aria-pressed="true">Movies</button>
+                        <button type="button" class="type-tab" data-type="series" aria-pressed="false">TV Shows</button>
+                    </div>
+                    <form class="search-form" id="web-search-form">
+                        <input type="search" class="search-input" id="web-search-input" placeholder="Search title or IMDb ID (e.g. Ramayana, tt27988879)..." required autocomplete="off">
+                        <button type="submit" class="btn btn-primary" id="web-search-btn">Search</button>
+                    </form>
+                </div>
+
+                <div class="search-status" id="web-search-status" aria-live="polite"></div>
+                <div class="title-grid" id="web-title-grid" hidden></div>
+
+                <div class="episode-bar" id="web-episode-bar" hidden>
+                    <label for="web-season-select" style="font-size:0.84rem;color:var(--text-secondary);">Season</label>
+                    <select id="web-season-select" class="select-control"></select>
+                    <label for="web-episode-select" style="font-size:0.84rem;color:var(--text-secondary);">Episode</label>
+                    <select id="web-episode-select" class="select-control"></select>
+                    <button type="button" class="btn btn-primary btn-sm" id="web-fetch-ep-btn">Get Torrents</button>
+                </div>
+
+                <div class="torrents-wrap" id="web-torrents-wrap" hidden>
+                    <div class="torrents-toolbar">
+                        <div class="filter-chips" id="web-quality-chips" role="group" aria-label="Filter by quality">
+                            <button type="button" class="chip-btn" data-q="all" aria-pressed="true">All</button>
+                            <button type="button" class="chip-btn" data-q="2160p" aria-pressed="false">4K / 2160p</button>
+                            <button type="button" class="chip-btn" data-q="1080p" aria-pressed="false">1080p</button>
+                            <button type="button" class="chip-btn" data-q="720p" aria-pressed="false">720p</button>
+                            <button type="button" class="chip-btn" data-q="sd" aria-pressed="false">SD</button>
+                        </div>
+                        <select id="web-sort-select" class="select-control" aria-label="Sort torrents">
+                            <option value="seeders">Most Seeders</option>
+                            <option value="size-desc">Largest Size</option>
+                            <option value="size-asc">Smallest Size</option>
+                            <option value="source">Source</option>
+                        </select>
+                    </div>
+                    <div class="torrents-list" id="web-torrents-list"></div>
+                    <div class="load-more-wrap" id="web-load-more-wrap" hidden>
+                        <button type="button" class="btn btn-secondary btn-sm" id="web-load-more-btn">Show more</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="workflow">
+            <div class="section-head">
+                <span class="section-kicker">How it works</span>
+                <h2>From title to magnet in seconds.</h2>
+                <p>No ad-filled torrent sites or broken mirrors—just a clean interactive flow inside Discord.</p>
+            </div>
+
+            <div class="workflow-grid">
+                <div class="step-list" role="tablist" aria-label="Search workflow steps">
+                    <button type="button" class="step-btn" role="tab" aria-selected="true" data-step="0">
+                        <span class="step-num">01</span>
+                        <div>
+                            <h3>Search by title</h3>
+                            <p>Run <code>/search</code> for any movie or TV series with TMDB metadata matching.</p>
+                        </div>
+                    </button>
+                    <button type="button" class="step-btn" role="tab" aria-selected="false" data-step="1">
+                        <span class="step-num">02</span>
+                        <div>
+                            <h3>Filter &amp; sort results</h3>
+                            <p>Narrow by 4K, 1080p, 720p, seeder count, file size, or indexer source.</p>
+                        </div>
+                    </button>
+                    <button type="button" class="step-btn" role="tab" aria-selected="false" data-step="2">
+                        <span class="step-num">03</span>
+                        <div>
+                            <h3>Open magnet link</h3>
+                            <p>Pick a result from the dropdown to launch or copy the tracker-enriched magnet.</p>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="step-panel" id="step-panel" role="tabpanel">
+                    <div>
+                        <span class="panel-tag" id="panel-tag">STEP 01 · QUERY</span>
+                        <h3 class="panel-title" id="panel-title">Instant TMDB title lookup</h3>
+                        <p class="panel-desc" id="panel-desc">Type a movie or series name. For TV shows, pick the exact season and episode right from Discord's select menu.</p>
+                    </div>
+                    <div class="panel-mock" id="panel-mock">
+                        <strong>/search</strong> query: <em>Ramayana</em><br>
+                        → Matched: Ramayana: Rise of a Legend (2026)<br>
+                        → Fetching streams from Torrentio, Comet, StremThru…
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="features">
+            <div class="section-head">
+                <span class="section-kicker">Features</span>
+                <h2>Built for speed and clarity.</h2>
+                <p>Everything needed to pick the right release without leaving your server.</p>
+            </div>
+
+            <div class="bento-grid">
+                <article class="bento-card">
+                    <div class="bento-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    </div>
+                    <h3>Unified TMDB Search</h3>
+                    <p>Accurate movie and TV show matching with posters, release years, and IMDb IDs across millions of titles.</p>
+                </article>
+                <article class="bento-card">
+                    <div class="bento-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                    </div>
+                    <h3>Multi-Indexer Aggregation</h3>
+                    <p>Queries Torrentio, Comet, and StremThru Torz in parallel, merging results with quality, size, and seeder counts.</p>
+                </article>
+                <article class="bento-card">
+                    <div class="bento-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </div>
+                    <h3>Season &amp; Episode Navigation</h3>
+                    <p>Browse TV seasons, filter full-season packs, or jump directly to individual episodes with file index hints.</p>
+                </article>
+                <article class="bento-card">
+                    <div class="bento-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <h3>Redis-Cached Responses</h3>
+                    <p>Caches search results and live tracker lists so repeat queries and pagination feel instant.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="commands">
+            <div class="section-head">
+                <span class="section-kicker">Commands</span>
+                <h2>Three slash commands.</h2>
+                <p>Click any command to copy it to your clipboard.</p>
+            </div>
+
+            <div class="commands-list">
+                <div class="command-row">
+                    <div class="command-main">
+                        <span class="command-name">/search</span>
+                        <span class="command-desc">Search movies or TV shows and get magnet links with quality, size, and seeders.</span>
+                    </div>
+                    <button type="button" class="copy-btn" data-copy="/search">Copy</button>
+                </div>
+                <div class="command-row">
+                    <div class="command-main">
+                        <span class="command-name">/credits</span>
+                        <span class="command-desc">View bot credits, data sources, and project information.</span>
+                    </div>
+                    <button type="button" class="copy-btn" data-copy="/credits">Copy</button>
+                </div>
+                <div class="command-row">
+                    <div class="command-main">
+                        <span class="command-name">/help</span>
+                        <span class="command-desc">Show all available commands and usage tips.</span>
+                    </div>
+                    <button type="button" class="copy-btn" data-copy="/help">Copy</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <span class="section-kicker">Stack &amp; Sources</span>
+                <h2>Powered by open tooling.</h2>
+            </div>
+            <div class="sources-row">
+                <span class="source-chip">TMDB</span>
+                <span class="source-chip">Torrentio</span>
+                <span class="source-chip">Comet</span>
+                <span class="source-chip">StremThru Torz</span>
+                <span class="source-chip">Discord.js</span>
+                <span class="source-chip">TypeScript</span>
+                <span class="source-chip">Redis</span>
+            </div>
+
+            <div class="cta-banner">
+                <div>
+                    <h2>Ready to add TorrFind to your server?</h2>
+                    <p>Invite the bot and run <strong>/search</strong> in any channel.</p>
+                </div>
+                <a href="https://discord.com/oauth2/authorize?client_id=1584907864923971681&amp;permissions=4503876652886080&amp;integration_type=0&amp;scope=bot+applications.commands" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">Add to Discord</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Built by rathod-ramraj · <a href="https://github.com/rathod-ramraj/TorrFind" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+            <p><a href="/terms-of-service.html">Terms of Service</a> · <a href="/privacy-policy.html">Privacy Policy</a></p>
+            <p class="footer-disclaimer">TorrFind does not host, store, or distribute any torrents. It aggregates publicly available metadata from third-party indexers.</p>
+        </footer>
+    </main>
+
+    <script>
+        const steps = [
+            {
+                tag: 'STEP 01 · QUERY',
+                title: 'Instant TMDB title lookup',
+                desc: 'Type a movie or series name. For TV shows, pick the exact season and episode right from Discord\'s select menu.',
+                mock: '<strong>/search</strong> query: <em>Ramayana</em><br>→ Matched: Ramayana: Rise of a Legend (2026)<br>→ Fetching streams from Torrentio, Comet, StremThru…'
+            },
+            {
+                tag: 'STEP 02 · COMPARE',
+                title: 'Sort by quality, seeders, or size',
+                desc: 'Page through 240+ aggregated results with clear resolution badges, seeder counts, file sizes, and source tags.',
+                mock: '<strong>#4</strong> Ramayana (2026) TRUE WEB-DL 4K SDR HEVC<br>↳ 4k · 👤 1014 seeders · 💾 27.47 GB<br>↳ Torrentio · File #1'
+            },
+            {
+                tag: 'STEP 03 · MAGNET',
+                title: 'One-click magnet launch',
+                desc: 'Select any release from the dropdown to get a tracker-enriched magnet link ready for your torrent client.',
+                mock: '<strong>Magnet Ready</strong><br>→ magnet:?xt=urn:btih:a87efdd8bfe8ea7e7c5742c9b5ef95d8d3dea3f5<br>↳ Best trackers appended automatically'
+            }
+        ];
+
+        const stepBtns = document.querySelectorAll('.step-btn');
+        const panelTag = document.getElementById('panel-tag');
+        const panelTitle = document.getElementById('panel-title');
+        const panelDesc = document.getElementById('panel-desc');
+        const panelMock = document.getElementById('panel-mock');
+
+        stepBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.step);
+                stepBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+                const s = steps[idx];
+                panelTag.textContent = s.tag;
+                panelTitle.textContent = s.title;
+                panelDesc.textContent = s.desc;
+                panelMock.innerHTML = s.mock;
+            });
+        });
+
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const text = btn.dataset.copy;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    btn.dataset.copied = 'true';
+                    btn.textContent = 'Copied';
+                    setTimeout(() => {
+                        btn.dataset.copied = 'false';
+                        btn.textContent = 'Copy';
+                    }, 1500);
+                } catch {}
+            });
+        });
+
+        // Live Web Search (Cinemeta + Torrentio / Comet / StremThru Torz)
+        (() => {
+            const ADDONS = [
+                { name: 'Torrentio', base: 'https://torrentio.strem.fun' },
+                { name: 'Comet', base: 'https://comet.feels.legal' },
+                { name: 'StremThru Torz', base: 'https://stremthru.13377001.xyz/stremio/torz/eyJpbmRleGVycyI6bnVsbCwic3RvcmVzIjpbeyJjIjoicDJwIiwidCI6IiJ9XX0=' }
+            ];
+            const TRACKERS_URL = 'https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_best.txt';
+            let cachedTrackers = '';
+            let mediaType = 'movie';
+            let allTorrents = [];
+            let qualityFilter = 'all';
+            let sortMode = 'seeders';
+            let visibleLimit = 15;
+            let seriesVideos = [];
+            let activeImdbId = '';
+
+            const form = document.getElementById('web-search-form');
+            const input = document.getElementById('web-search-input');
+            const searchBtn = document.getElementById('web-search-btn');
+            const statusEl = document.getElementById('web-search-status');
+            const titleGrid = document.getElementById('web-title-grid');
+            const epBar = document.getElementById('web-episode-bar');
+            const seasonSel = document.getElementById('web-season-select');
+            const epSel = document.getElementById('web-episode-select');
+            const fetchEpBtn = document.getElementById('web-fetch-ep-btn');
+            const torrentsWrap = document.getElementById('web-torrents-wrap');
+            const torrentsList = document.getElementById('web-torrents-list');
+            const sortSel = document.getElementById('web-sort-select');
+            const loadMoreWrap = document.getElementById('web-load-more-wrap');
+            const loadMoreBtn = document.getElementById('web-load-more-btn');
+
+            document.querySelectorAll('.type-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    mediaType = tab.dataset.type;
+                    document.querySelectorAll('.type-tab').forEach(t => t.setAttribute('aria-pressed', t === tab ? 'true' : 'false'));
+                    epBar.hidden = true;
+                });
+            });
+
+            document.querySelectorAll('#web-quality-chips .chip-btn').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    qualityFilter = chip.dataset.q;
+                    document.querySelectorAll('#web-quality-chips .chip-btn').forEach(c => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
+                    visibleLimit = 15;
+                    renderTorrents();
+                });
+            });
+
+            sortSel.addEventListener('change', () => {
+                sortMode = sortSel.value;
+                renderTorrents();
+            });
+
+            loadMoreBtn.addEventListener('click', () => {
+                visibleLimit += 20;
+                renderTorrents();
+            });
+
+            async function getTrackers() {
+                if (cachedTrackers) return cachedTrackers;
+                try {
+                    const res = await fetch(TRACKERS_URL, { signal: AbortSignal.timeout(2500) });
+                    if (res.ok) {
+                        const txt = await res.text();
+                        cachedTrackers = txt.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 15).map(t => `&tr=${encodeURIComponent(t)}`).join('');
+                    }
+                } catch {}
+                return cachedTrackers;
+            }
+
+            function qualityBucket(text) {
+                const t = (text || '').toLowerCase();
+                if (/2160p|\b4k\b|uhd/.test(t)) return '2160p';
+                if (/1080p/.test(t)) return '1080p';
+                if (/720p/.test(t)) return '720p';
+                if (/480p|360p|\bsd\b|dvdrip|\bcam\b|\bts\b/.test(t)) return 'sd';
+                return 'other';
+            }
+
+            function parseSizeMB(size) {
+                const m = (size || '').match(/([\d.]+)\s*([KMGT])B/i);
+                if (!m) return 0;
+                const n = Number(m[1]);
+                const u = m[2].toUpperCase();
+                return n * ({ K: 1 / 1024, M: 1, G: 1024, T: 1048576 }[u] || 1);
+            }
+
+            function parseStreams(streams, source, trackers) {
+                return (streams || []).filter(s => s.infoHash).map(s => {
+                    const text = s.title || s.description || '';
+                    const title = text.split('\n')[0].replace(/^📄\s*/, '').trim() || s.name?.replace(/\n/g, ' ') || 'Release';
+                    const seedMatch = text.match(/👤\s*(\d+)/);
+                    const sizeMatch = text.match(/(?:💾|📦)\s?([\d.]+\s*[KMGT]i?B)/i);
+                    const size = sizeMatch ? sizeMatch[1].replace(/i/i, '') : 'N/A';
+                    const qRaw = (s.name || '').split('\n').pop()?.replace('Torz', '').trim() || 'N/A';
+                    const qkey = qualityBucket(`${qRaw} ${text}`);
+                    const extraTr = (s.sources || []).filter(x => x.startsWith('tracker:')).map(x => `&tr=${encodeURIComponent(x.slice(8))}`).join('');
+                    return {
+                        title,
+                        quality: qkey === 'other' ? qRaw : qkey,
+                        qkey,
+                        seeders: seedMatch ? parseInt(seedMatch[1], 10) : 0,
+                        size,
+                        sizeMB: parseSizeMB(size),
+                        source,
+                        magnet: `magnet:?xt=urn:btih:${s.infoHash}&dn=${encodeURIComponent(title)}${trackers}${extraTr}`
+                    };
+                });
+            }
+
+            async function fetchTorrents(imdbId, season, episode) {
+                activeImdbId = imdbId;
+                torrentsWrap.hidden = true;
+                statusEl.textContent = 'Fetching torrent links from Torrentio, Comet, and StremThru Torz…';
+                const path = season ? `/stream/series/${imdbId}:${season}:${episode}.json` : `/stream/movie/${imdbId}.json`;
+                const trackers = await getTrackers();
+
+                const settled = await Promise.allSettled(ADDONS.map(async addon => {
+                    const res = await fetch(`${addon.base}${path}`, { signal: AbortSignal.timeout(7500) });
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    return parseStreams(data.streams, addon.name, trackers);
+                }));
+
+                allTorrents = settled.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+                visibleLimit = 15;
+                if (!allTorrents.length) {
+                    statusEl.textContent = `No torrent streams found for ${imdbId}.`;
+                    return;
+                }
+                statusEl.textContent = `Found ${allTorrents.length} torrent links for ${imdbId}.`;
+                torrentsWrap.hidden = false;
+                renderTorrents();
+            }
+
+            function renderTorrents() {
+                const filtered = allTorrents.filter(t => qualityFilter === 'all' || t.qkey === qualityFilter);
+                const sorted = [...filtered].sort((a, b) => {
+                    if (sortMode === 'size-desc') return b.sizeMB - a.sizeMB;
+                    if (sortMode === 'size-asc') return (a.sizeMB || 1e12) - (b.sizeMB || 1e12);
+                    if (sortMode === 'source') return a.source.localeCompare(b.source) || b.seeders - a.seeders;
+                    return b.seeders - a.seeders;
+                });
+
+                torrentsList.innerHTML = '';
+                if (!sorted.length) {
+                    torrentsList.innerHTML = '<div class="search-status">No results match this quality filter.</div>';
+                    loadMoreWrap.hidden = true;
+                    return;
+                }
+
+                const slice = sorted.slice(0, visibleLimit);
+                for (const item of slice) {
+                    const row = document.createElement('div');
+                    row.className = 'torrent-row';
+                    row.innerHTML = `
+                        <div class="torrent-info">
+                            <div class="torrent-title"></div>
+                            <div class="torrent-badges">
+                                <span class="t-badge q"></span>
+                                <span class="t-badge">👤 ${item.seeders}</span>
+                                <span class="t-badge">💾 ${item.size}</span>
+                                <span class="t-badge">${item.source}</span>
+                            </div>
+                        </div>
+                        <div class="torrent-actions">
+                            <a class="btn btn-primary btn-sm" href="${item.magnet}">Open Magnet</a>
+                            <button type="button" class="btn btn-secondary btn-sm copy-magnet-btn">Copy</button>
+                        </div>
+                    `;
+                    row.querySelector('.torrent-title').textContent = item.title;
+                    row.querySelector('.t-badge.q').textContent = item.quality;
+                    const copyBtn = row.querySelector('.copy-magnet-btn');
+                    copyBtn.addEventListener('click', async () => {
+                        try {
+                            await navigator.clipboard.writeText(item.magnet);
+                            copyBtn.textContent = 'Copied';
+                            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+                        } catch {}
+                    });
+                    torrentsList.appendChild(row);
+                }
+                loadMoreWrap.hidden = sorted.length <= visibleLimit;
+            }
+
+            async function loadSeriesEpisodes(imdbId) {
+                activeImdbId = imdbId;
+                torrentsWrap.hidden = true;
+                epBar.hidden = true;
+                statusEl.textContent = 'Loading seasons and episodes…';
+                try {
+                    const res = await fetch(`https://v3-cinemeta.strem.io/meta/series/${imdbId}.json`, { signal: AbortSignal.timeout(7000) });
+                    const data = await res.json();
+                    seriesVideos = (data.meta?.videos || []).filter(v => v.season > 0);
+                    const seasons = [...new Set(seriesVideos.map(v => v.season))].sort((a, b) => a - b);
+                    if (!seasons.length) {
+                        statusEl.textContent = 'No episodes found for this series.';
+                        return;
+                    }
+                    seasonSel.innerHTML = seasons.map(s => `<option value="${s}">Season ${s}</option>`).join('');
+                    populateEpisodes(seasons[0]);
+                    epBar.hidden = false;
+                    statusEl.textContent = 'Select a season and episode, then click Get Torrents.';
+                } catch {
+                    statusEl.textContent = 'Could not load series metadata.';
+                }
+            }
+
+            function populateEpisodes(season) {
+                const eps = seriesVideos.filter(v => v.season === Number(season)).sort((a, b) => a.episode - b.episode);
+                epSel.innerHTML = eps.map(e => `<option value="${e.episode}">E${String(e.episode).padStart(2, '0')} · ${e.title || 'Episode ' + e.episode}</option>`).join('');
+            }
+
+            seasonSel.addEventListener('change', () => populateEpisodes(seasonSel.value));
+            fetchEpBtn.addEventListener('click', () => {
+                if (activeImdbId) fetchTorrents(activeImdbId, seasonSel.value, epSel.value);
+            });
+
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const q = input.value.trim();
+                if (!q) return;
+
+                titleGrid.innerHTML = '';
+                titleGrid.hidden = true;
+                epBar.hidden = true;
+                torrentsWrap.hidden = true;
+
+                if (/^tt\d{5,}$/i.test(q)) {
+                    if (mediaType === 'series') {
+                        await loadSeriesEpisodes(q.toLowerCase());
+                    } else {
+                        await fetchTorrents(q.toLowerCase());
+                    }
+                    return;
+                }
+
+                searchBtn.disabled = true;
+                statusEl.textContent = `Searching ${mediaType === 'movie' ? 'movies' : 'TV shows'} for "${q}"…`;
+                try {
+                    const res = await fetch(`https://v3-cinemeta.strem.io/catalog/${mediaType}/top/search=${encodeURIComponent(q)}.json`, { signal: AbortSignal.timeout(7000) });
+                    const data = await res.json();
+                    const metas = (data.metas || []).filter(m => m.id?.startsWith('tt')).slice(0, 8);
+                    if (!metas.length) {
+                        statusEl.textContent = `No ${mediaType === 'movie' ? 'movies' : 'TV shows'} found for "${q}". Try an IMDb ID like tt27988879.`;
+                        return;
+                    }
+                    statusEl.textContent = `Select a ${mediaType === 'movie' ? 'movie' : 'TV show'} to load torrent links:`;
+                    titleGrid.hidden = false;
+                    for (const m of metas) {
+                        const card = document.createElement('button');
+                        card.type = 'button';
+                        card.className = 'title-card';
+                        card.setAttribute('aria-selected', 'false');
+                        card.innerHTML = `
+                            <img class="title-poster" src="${m.poster || './fallback-poster.png'}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./fallback-poster.png'">
+                            <div class="title-name"></div>
+                            <div class="title-meta">${m.releaseInfo || ''} · ${m.id}</div>
+                        `;
+                        card.querySelector('.title-name').textContent = m.name;
+                        card.addEventListener('click', () => {
+                            titleGrid.querySelectorAll('.title-card').forEach(c => c.setAttribute('aria-selected', c === card ? 'true' : 'false'));
+                            if (mediaType === 'series') {
+                                loadSeriesEpisodes(m.id);
+                            } else {
+                                fetchTorrents(m.id);
+                            }
+                        });
+                        titleGrid.appendChild(card);
+                    }
+                } catch {
+                    statusEl.textContent = 'Search failed. Please try again.';
+                } finally {
+                    searchBtn.disabled = false;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

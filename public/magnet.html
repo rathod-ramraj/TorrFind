@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TorrFind - Magnet Link</title>
+    <meta name="theme-color" content="#080b12">
+    <link rel="icon" href="./logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #5DADE2;
+            --primary-dark: #3498db;
+            --bg: #0a0a0f;
+            --bg-card: #12121a;
+            --text: #ffffff;
+            --text-muted: #8892a0;
+            --border: #1e1e2e;
+            --success: #2ecc71;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse at top, rgba(93, 173, 226, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(93, 173, 226, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo img {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+        }
+
+        .logo span {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* Hide mobile text on desktop, show desktop text */
+        .mobile-text { display: none; }
+        .desktop-text { display: inline; }
+
+        .magnet-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+            word-break: break-all;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            max-height: 120px;
+            overflow-y: auto;
+            user-select: all;
+            -webkit-user-select: all;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(93, 173, 226, 0.1);
+        }
+
+        .error {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .error h2 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .error p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* Mobile styles */
+        @media (max-width: 768px) {
+            .mobile-text { display: inline; }
+            .desktop-text { display: none; }
+
+            body {
+                padding: 12px;
+            }
+
+            .logo {
+                margin-bottom: 16px;
+            }
+
+            .logo img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .logo span {
+                font-size: 1.1rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card-title {
+                font-size: 1.05rem;
+            }
+
+            .card-subtitle {
+                font-size: 0.85rem;
+                margin-bottom: 16px;
+            }
+
+            .magnet-box {
+                max-height: 100px;
+                font-size: 0.75rem;
+                padding: 14px;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+
+            .info {
+                margin-top: 16px;
+                padding-top: 16px;
+            }
+
+            .info-row {
+                font-size: 0.9rem;
+                margin-bottom: 8px;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-height: 600px) {
+            .logo {
+                margin-bottom: 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .card-title {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+
+            .card-subtitle {
+                margin-bottom: 12px;
+            }
+
+            .magnet-box {
+                max-height: 70px;
+                margin-bottom: 14px;
+                padding: 10px;
+            }
+
+            .info {
+                margin-top: 12px;
+                padding-top: 12px;
+            }
+
+            .info-row {
+                margin-bottom: 6px;
+            }
+        }
+    </style>
+    <style>
+        :root {
+            --primary: #91d5ff;
+            --primary-dark: #b6e5ff;
+            --bg: #080b12;
+            --bg-card: #101722;
+            --text: #f4f7fb;
+            --text-muted: #a0acbc;
+            --border: rgba(169, 191, 216, 0.15);
+            --success: #a6e9c7;
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            min-height: 100svh;
+            justify-content: center;
+            padding: clamp(16px, 4vw, 32px);
+            background:
+                radial-gradient(ellipse at 78% 12%, rgba(39, 112, 170, 0.16), transparent 36rem),
+                linear-gradient(180deg, #0b1018 0%, #080b12 56%, #0a1018 100%);
+        }
+
+        .bg-gradient {
+            background:
+                radial-gradient(ellipse at 8% 52%, rgba(47, 104, 151, 0.11), transparent 34rem),
+                radial-gradient(ellipse at 92% 78%, rgba(24, 74, 119, 0.1), transparent 32rem);
+        }
+
+        .container {
+            max-width: 680px;
+        }
+
+        .logo {
+            gap: 10px;
+            margin-bottom: 22px;
+            font-size: 1.08rem;
+            letter-spacing: -0.03em;
+        }
+
+        .logo img {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+        }
+
+        .card {
+            padding: clamp(22px, 5vw, 34px);
+            border-color: var(--border);
+            border-radius: 20px;
+            background: linear-gradient(155deg, rgba(18, 27, 39, 0.97), rgba(13, 19, 28, 0.97));
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.4), 0 0 70px rgba(48, 123, 179, 0.1);
+        }
+
+        .card-title {
+            margin-bottom: 9px;
+            color: var(--text);
+            font-size: clamp(1.25rem, 4vw, 1.65rem);
+            font-weight: 650;
+            letter-spacing: -0.045em;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .card-subtitle {
+            margin-bottom: 22px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+
+        .magnet-box {
+            max-height: 170px;
+            margin-bottom: 18px;
+            padding: 15px;
+            border-color: var(--border);
+            border-radius: 11px;
+            background: rgba(5, 8, 13, 0.55);
+            color: #bdc9d7;
+            font-size: 0.79rem;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .btn {
+            min-height: 48px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:focus-visible,
+        .logo:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 4px;
+        }
+
+        .btn-primary {
+            background: #a3dcff;
+            color: #07111b;
+        }
+
+        .btn-primary:hover {
+            background: #c0e9ff;
+        }
+
+        .btn-secondary {
+            border-color: var(--border);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(145, 213, 255, 0.42);
+            background: rgba(145, 213, 255, 0.07);
+        }
+
+        .info {
+            margin-top: 23px;
+            padding-top: 19px;
+            border-top-color: var(--border);
+        }
+
+        .info-row {
+            gap: 20px;
+            margin-bottom: 11px;
+            font-size: 0.88rem;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            padding: 24px 10px;
+        }
+
+        .error h2 {
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .error p {
+            line-height: 1.6;
+        }
+
+        .toast {
+            bottom: max(20px, env(safe-area-inset-bottom));
+            max-width: calc(100vw - 32px);
+            padding: 11px 16px;
+            border: 1px solid rgba(166, 233, 199, 0.24);
+            border-radius: 10px;
+            background: #173327;
+            color: #d3f5e3;
+            text-align: center;
+            transition: transform 180ms var(--ease-out), opacity 180ms ease;
+            transform: translateX(-50%) translateY(12px);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast[data-state="error"] {
+            border-color: rgba(255, 150, 150, 0.25);
+            background: #3a2026;
+            color: #ffd8d8;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                justify-content: flex-start;
+                padding: 18px 14px max(18px, env(safe-area-inset-bottom));
+            }
+
+            .logo {
+                margin-bottom: 16px;
+            }
+
+            .card {
+                border-radius: 16px;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .magnet-box {
+                max-height: 140px;
+                font-size: 0.74rem;
+            }
+        }
+
+        @media (max-height: 620px) {
+            body {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <div class="container">
+        <a href="/" class="logo">
+            <img src="./logo.png" alt="TorrFind">
+            <span>TorrFind</span>
+        </a>
+
+        <div class="card" id="content">
+            <div class="card-title" id="cardTitle"></div>
+            <div class="card-subtitle">
+                <span class="mobile-text">Tap and hold to select, or use the copy button</span>
+                <span class="desktop-text">Copy the magnet link or open it in your torrent app</span>
+            </div>
+            <div class="magnet-box" id="magnetBox" tabindex="0" aria-label="Magnet link"></div>
+            <div class="buttons">
+                <button class="btn btn-primary" id="copyButton" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy magnet link
+                </button>
+                <a href="#" class="btn btn-secondary" id="openButton">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    Open in app
+                </a>
+            </div>
+            <div class="info" id="info" hidden>
+                <div class="info-row" id="qualityRow" hidden><span class="info-label">Quality</span><span class="info-value" id="qualityValue"></span></div>
+                <div class="info-row" id="sizeRow" hidden><span class="info-label">Size</span><span class="info-value" id="sizeValue"></span></div>
+                <div class="info-row" id="seedersRow" hidden><span class="info-label">Seeders</span><span class="info-value" id="seedersValue"></span></div>
+            </div>
+            <div class="error" id="error" hidden>
+                <h2>No magnet link</h2>
+                <p>No valid magnet link was provided. Return to Discord and run <strong>/search</strong> to try again.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const magnet = params.get('magnet');
+        const title = params.get('title') || 'Torrent';
+        const quality = params.get('q') || '';
+        const size = params.get('s') || '';
+        const seeders = params.get('p') || '';
+
+        const content = document.getElementById('content');
+        const toast = document.getElementById('toast');
+        let toastTimer;
+
+        function init() {
+            if (!magnet || !magnet.startsWith('magnet:?')) {
+                content.querySelectorAll('.card-title, .card-subtitle, .magnet-box, .buttons, .info')
+                    .forEach(element => element.hidden = true);
+                document.getElementById('error').hidden = false;
+                return;
+            }
+
+            document.getElementById('cardTitle').textContent = title;
+            document.getElementById('magnetBox').textContent = magnet;
+            document.getElementById('openButton').href = magnet;
+
+            const rows = [
+                ['quality', quality],
+                ['size', size],
+                ['seeders', seeders]
+            ];
+
+            for (const [name, value] of rows) {
+                if (!value) continue;
+                document.getElementById(`${name}Value`).textContent = value;
+                document.getElementById(`${name}Row`).hidden = false;
+            }
+
+            document.getElementById('info').hidden = rows.every(([, value]) => !value);
+        }
+
+        init();
+        document.getElementById('copyButton').addEventListener('click', copyMagnet);
+
+        async function copyMagnet() {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(magnet);
+                    } catch {
+                        if (!fallbackCopy(magnet)) throw new Error('Clipboard copy failed');
+                    }
+                } else if (!fallbackCopy(magnet)) {
+                    throw new Error('Clipboard copy failed');
+                }
+                showToast('Copied to clipboard!');
+            } catch {
+                showToast('Could not copy. Select the link and copy it manually.', true);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            textarea.setAttribute('readonly', '');
+            document.body.appendChild(textarea);
+            try {
+                textarea.select();
+                return document.execCommand('copy');
+            } finally {
+                textarea.remove();
+            }
+        }
+
+        function showToast(message, isError = false) {
+            toast.textContent = message;
+            toast.dataset.state = isError ? 'error' : 'success';
+            toast.classList.add('show');
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
